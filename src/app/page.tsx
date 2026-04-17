@@ -17,10 +17,17 @@ import {
   Check,
   X,
   Minus,
+  Star,
 } from "lucide-react";
 import Link from "next/link";
 
 const SIGNUP_URL = "https://studio.highflame.ai/sign-up";
+const GITHUB_URL = "https://github.com/highflame-ai/zeroid";
+const DOCS_URL = "https://docs.highflame.ai/agent-identity-zeroid/introduction";
+const EXTERNAL_LINK_PROPS = {
+  target: "_blank",
+  rel: "noopener noreferrer",
+} as const;
 
 // ---------------------------------------------------------------------------
 // Icons
@@ -177,6 +184,28 @@ function ArchitectureDiagram() {
 }
 
 // ---------------------------------------------------------------------------
+// Announcement Banner
+// ---------------------------------------------------------------------------
+
+function AnnouncementBanner() {
+  return (
+    <div className="w-full border-b border-border bg-background">
+      <div className="mx-auto flex h-12 max-w-6xl items-center justify-center gap-4 px-6 text-sm">
+        <span className="text-foreground">ZeroID is going open source!</span>
+        <Link
+          href={GITHUB_URL}
+          {...EXTERNAL_LINK_PROPS}
+          className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background transition-colors hover:bg-foreground/90"
+        >
+          <Star className="size-3.5 fill-amber-400 text-amber-400" />
+          Star us on GitHub
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Navbar
 // ---------------------------------------------------------------------------
 
@@ -197,16 +226,16 @@ function Navbar() {
           <Link href="#how-it-works" className="transition-colors hover:text-foreground">
             How it Works
           </Link>
-          <Link href="https://github.com/highflame-ai/zeroid" className="transition-colors hover:text-foreground">
+          <Link href={DOCS_URL} {...EXTERNAL_LINK_PROPS} className="transition-colors hover:text-foreground">
             Docs
           </Link>
         </nav>
         <div className="flex items-center gap-3">
-          <Link href="https://github.com/highflame-ai/zeroid" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
+          <Link href={GITHUB_URL} {...EXTERNAL_LINK_PROPS} className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
             <GithubIcon className="size-4" />
             <span className="hidden sm:inline">GitHub</span>
           </Link>
-          <Link href={SIGNUP_URL} className={cn(buttonVariants({ size: "sm" }))}>
+          <Link href={SIGNUP_URL} {...EXTERNAL_LINK_PROPS} className={cn(buttonVariants({ size: "sm" }))}>
             Start Free
             <ArrowRight className="size-3.5" />
           </Link>
@@ -346,11 +375,11 @@ function Hero() {
             </div>
 
             <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Link href={SIGNUP_URL} className={cn(buttonVariants({ size: "lg" }))}>
+              <Link href={SIGNUP_URL} {...EXTERNAL_LINK_PROPS} className={cn(buttonVariants({ size: "lg" }))}>
                 Start Free
                 <ArrowRight className="size-4" />
               </Link>
-              <Link href="https://github.com/highflame-ai/zeroid" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+              <Link href={GITHUB_URL} {...EXTERNAL_LINK_PROPS} className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
                 <GithubIcon className="size-4" />
                 GitHub
               </Link>
@@ -661,11 +690,12 @@ const steps: {
     description:
       "Give each agent a unique identity. ZeroID issues credentials you can use immediately.",
     code: {
-      cli: `zeroid agent create \\
-  --name orchestrator \\
+      cli: `zeroid init \\
+  --name "orchestrator" \\
   --scope "read:docs,write:summaries"
 
-# \u2192 spiffe://zeroid.dev/agent/orchestrator-7f3a`,
+# \u2192 saves .env.zeroid + ~/.config/zid profile
+# \u2192 identity: wimse:agent:orchestrator-7f3a`,
       python: `from zeroid import ZeroID
 
 client = ZeroID()
@@ -699,8 +729,7 @@ let agent = client.agents().create(
       "Request short-lived tokens with narrowed scope. The full delegation chain is embedded in every credential.",
     code: {
       cli: `zeroid token issue \\
-  --agent orchestrator \\
-  --on-behalf-of "alice@acme.corp" \\
+  --agent agt_orchestrator \\
   --scope "read:docs" \\
   --ttl 15m`,
       python: `token = client.tokens.issue(
@@ -731,10 +760,10 @@ let agent = client.agents().create(
     code: {
       cli: `zeroid token verify "$TOKEN"
 
-# agent:      spiffe://zeroid.dev/agent/orchestrator
-# on_behalf:  alice@acme.corp
-# scope:      ["read:docs"]
-# chain:      alice \u2192 orchestrator`,
+# sub:     wimse:agent:orchestrator
+# scopes:  ["read:docs"]
+# exp:     2026-04-17T15:30:00Z
+# active:  true`,
       python: `claims = client.tokens.verify(token_string)
 # claims.agent      \u2192 orchestrator
 # claims.on_behalf  \u2192 alice@acme.corp
@@ -1049,11 +1078,11 @@ function CTA() {
             </span>
           </div>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link href={SIGNUP_URL} className={cn(buttonVariants({ size: "lg" }))}>
+            <Link href={SIGNUP_URL} {...EXTERNAL_LINK_PROPS} className={cn(buttonVariants({ size: "lg" }))}>
               Start Free
               <ArrowRight className="size-4" />
             </Link>
-            <Link href="https://github.com/highflame-ai/zeroid" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+            <Link href={GITHUB_URL} {...EXTERNAL_LINK_PROPS} className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
               <GithubIcon className="size-4" />
               GitHub
             </Link>
@@ -1076,10 +1105,10 @@ function Footer() {
           Zero<span className="text-foreground">ID</span>
         </span>
         <div className="flex items-center gap-6 text-sm text-muted-foreground">
-          <Link href="https://github.com/highflame-ai/zeroid" className="transition-colors hover:text-foreground">
+          <Link href={GITHUB_URL} {...EXTERNAL_LINK_PROPS} className="transition-colors hover:text-foreground">
             GitHub
           </Link>
-          <Link href="https://github.com/highflame-ai/zeroid" className="transition-colors hover:text-foreground">
+          <Link href={DOCS_URL} {...EXTERNAL_LINK_PROPS} className="transition-colors hover:text-foreground">
             Docs
           </Link>
           <Separator orientation="vertical" className="h-4" />
@@ -1097,6 +1126,7 @@ function Footer() {
 export default function Home() {
   return (
     <>
+      <AnnouncementBanner />
       <Navbar />
       <main className="flex-1">
         <Hero />
